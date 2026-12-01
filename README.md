@@ -1,2 +1,3 @@
-# zindien
-ZINDIEN — les Indiens du monde (lien court vers le site)
+# ZINDIEN
+
+L'appli des Indiens du monde (Guadeloupe et diaspora). Site statique : ouvrir index.html.
