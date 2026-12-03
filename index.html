@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>if(location.protocol==='http:'&&!/(^|\.)localhost$|^127\.0\.0\.1$/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZINDIEN</title>
@@ -173,6 +174,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .ovh h2{font-size:28px;flex:1}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;font-weight:800;flex:none}
 .ovb{overflow:auto;flex:1;padding:18px 18px 40px;overscroll-behavior:contain}
+.mlegal{margin:22px 0 4px;text-align:center;font-size:13px}.mlegal a{color:inherit;opacity:.75;margin:0 8px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:12px}
 .mtile{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1px solid color-mix(in srgb,var(--c) 25%,#fff);border-radius:22px;padding:14px;background:color-mix(in srgb,var(--c) 9%,#fff);box-shadow:0 6px 18px rgba(120,40,90,.08);transition:transform .18s}
 .mtile:hover{transform:translateY(-3px)}
@@ -937,7 +939,7 @@ function openMenu(pg){$('#menu').hidden=false;page=pg||null;menu()}
 function closeMenu(){$('#menu').hidden=true;page=null}
 $('#bMenu').onclick=()=>openMenu();$('#mClose').onclick=closeMenu;$('#mBack').onclick=()=>{page=null;menu()};$('#menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu()});
 function menu(){const u=U[L],b=$('#mBody');$('#mBack').hidden=!page;
-  if(!page){$('#mTitle').textContent=u.menu;b.innerHTML=`<div class="mgrid">${PAGES.map(([k,c],i)=>`<button class="mtile" data-pg="${k}" style="--c:${c};animation-delay:${i*40}ms"><span class="ti">${svgI(k==='news'?'actus':k,2.2)}</span><span><b>${esc(u[k==='rank'?'rankP':k])}</b><span>${esc(u[(k==='rank'?'rank':k)+'S'])}</span></span></button>`).join('')}</div>`;b.scrollTop=0;return}
+  if(!page){$('#mTitle').textContent=u.menu;b.innerHTML=`<div class="mgrid">${PAGES.map(([k,c],i)=>`<button class="mtile" data-pg="${k}" style="--c:${c};animation-delay:${i*40}ms"><span class="ti">${svgI(k==='news'?'actus':k,2.2)}</span><span><b>${esc(u[k==='rank'?'rankP':k])}</b><span>${esc(u[(k==='rank'?'rank':k)+'S'])}</span></span></button>`).join('')}</div><p class="mlegal"><a href="confidentialite.html" target="_blank" rel="noopener">${esc(tr(['Confidentialité','Privacy','தனியுரிமை','गोपनीयता']))}</a><a href="conditions.html" target="_blank" rel="noopener">${esc(tr(["Conditions d'utilisation",'Terms of use','பயன்பாட்டு விதிமுறைகள்','उपयोग की शर्तें']))}</a></p>`;b.scrollTop=0;return}
   $('#mTitle').textContent=u[page==='rank'?'rankP':page];b.innerHTML=({routes:pRoutes,ships:pShips,rank:pRank,cal:pCal,lib:pLib,news:pNews,part:pPart,send:pSend,about:pAbout})[page]();b.scrollTop=0}
 function pRoutes(){const i=li(),u=U[L];return WV.map(w=>`<div class="wave"><span class="ti" style="background:${w.c}">${svgI(WI[w.k],2.2)}</span><div><h3>${esc(tr(w.t))}</h3><div class="yrs">${w.y0?w.y0+'–'+(w.y1===2026?esc(u.today):w.y1):esc(u.since)}</div><p>${esc(w.d[i])}</p><div class="chips">${w.c2.filter(id=>BY[id]).map(id=>`<button class="chip" data-k="${id}">${esc(nm(BY[id]))}</button>`).join('')}<button class="chip" data-m="${w.k}" style="background:${w.c};color:#fff;border-color:${w.c}">${esc(u.goR)} →</button></div></div></div>`).join('')}
 function pShips(){const u=U[L];return SH.map(s=>`<button class="shipr" data-sh="${s.id}"><span class="y">${s.d.slice(0,4)}</span><span><b>${esc(nm(BY[s.id]))}</b><small>${s.ship?esc(s.ship)+' · '+dfmt(s.d)+' · '+nf(s.f)+' '+esc(u.ppl):esc(u.reu)}</small></span><span class="v">${s.id==='reu'?'≈ ':''}${nf(s.n)}<br><small>${esc(u.engag)}</small></span></button>`).join('')}
