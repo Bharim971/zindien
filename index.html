@@ -65,6 +65,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .rsel button{width:40px;height:40px;border-radius:50%;border:0;background:#fff3e6;font-size:22px;line-height:1;font-weight:800;flex:none}
 .rsel span{font-weight:700;font-size:14.5px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:13em;text-align:center}
 .rsel i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.glg{position:absolute;left:max(2.5vw,12px);top:50%;transform:translateY(-50%);z-index:5;background:rgba(255,255,255,.9);border-radius:14px;padding:9px 12px;font-size:12px;line-height:1.3;color:#2b1d2e;box-shadow:0 6px 20px rgba(120,40,90,.12);pointer-events:none;max-width:160px}
+.glg b{display:block;font-size:12.5px;margin-bottom:4px}.glg span{display:flex;align-items:center;gap:7px;margin-top:3px}.glg i{display:inline-block;border-radius:50%;flex:none;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}.glg small{display:block;margin-top:6px;opacity:.75;font-size:11px}
+@media (max-width:520px){.glg{top:auto;bottom:150px;transform:none;left:10px;padding:7px 9px;font-size:11px}.glg small{display:none}}
 .zoom{position:absolute;right:max(2.5vw,12px);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:8px;transition:right .45s}
 .zoom button{width:46px;height:46px;border-radius:50%;border:1px solid #fff;background:rgba(255,255,255,.85);font-size:22px;font-weight:800;box-shadow:0 6px 18px rgba(120,40,90,.14)}
 .cap{position:absolute;left:50%;top:78px;transform:translateX(-50%);z-index:6;background:#fff;border-radius:18px;padding:10px 18px;text-align:center;box-shadow:0 10px 30px rgba(120,40,90,.2);border:2px solid var(--gold);max-width:calc(100vw - 40px)}
@@ -295,7 +298,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pin:focus-visible .bg{stroke:#2b1d2e;stroke-width:2.4}
 @media(prefers-reduced-motion:no-preference){.pin{animation:pdrop .55s cubic-bezier(.3,1.5,.5,1) backwards}.pin.on .hl{animation:ring 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}}
 @keyframes pdrop{from{transform:translateY(-14px);opacity:0}}
-.pin.dim{opacity:.18;pointer-events:none}
+.pin.dim,.lead.dim{opacity:.18;pointer-events:none}
 .mchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 .mchips::-webkit-scrollbar{display:none}
 .mchip{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 12px;font-weight:800;font-size:13.5px}
@@ -477,6 +480,7 @@ mk();addEventListener('resize',mk);rm?dr(0):requestAnimationFrame(loop)}</script
   </header>
   <div class="hint" id="hint" data-i="hint">Faites tourner la Terre et touchez un pays</div>
   <div class="zoom" id="zoom"><button id="zin" aria-label="Zoomer">+</button><button id="zout" aria-label="Dézoomer">−</button></div>
+  <div class="glg" id="glg" role="note" hidden></div>
   <div class="cap" id="cap" hidden></div>
   <div class="bubble" id="bubble" hidden></div>
   <div class="dock" id="dock">
@@ -612,7 +616,7 @@ function initGlobe(){
    .backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#8fd3ff').atmosphereAltitude(.2)
    .polygonsData(FEATS).polygonStrokeColor(()=>'rgba(40,60,30,.3)').polygonCapCurvatureResolution(4).polygonsTransitionDuration(450)
    .polygonLabel(f=>tip(PL[f.key])).onPolygonHover(f=>{hov=f;polys()}).onPolygonClick((f,e,c)=>pick(f,c)).onGlobeClick(c=>pick(null,c))
-   .pointLat('lat').pointLng('lon').pointColor(d=>d.t>5e5?'#e4007c':d.t>1e5?'#ff5e3a':'#ff9f1c').pointAltitude(d=>.01+.12*Math.sqrt(d.t/MAX)).pointRadius(d=>.22+.42*Math.sqrt(d.t/MAX)).pointResolution(10).pointsMerge(false).pointsTransitionDuration(RM?0:1600)
+   .pointLat('lat').pointLng('lon').pointColor(d=>d.t>5e5?'#7a1268':d.t>1e5?'#c2307a':'#f28cb8').pointAltitude(d=>.01+.12*Math.sqrt(d.t/MAX)).pointRadius(d=>.22+.42*Math.sqrt(d.t/MAX)).pointResolution(10).pointsMerge(false).pointsTransitionDuration(RM?0:1600)
    .pointLabel(d=>tip(PL[d.id])).onPointClick(d=>{touch();openPlace(d.id)})
    .arcStartLat(d=>d.s.lat).arcStartLng(d=>d.s.lon).arcEndLat(d=>d.e.lat).arcEndLng(d=>d.e.lon)
    .arcColor(d=>d.st?d.col+'55':[d.col+'00',d.col]).arcStroke(d=>d.st?.16:.5).arcDashLength(d=>d.st?1:.2).arcDashGap(d=>d.st?0:1.1).arcDashInitialGap(d=>d.st?0:d.g).arcDashAnimateTime(d=>d.st||RM?0:2600+d.g*1600)
@@ -763,7 +767,7 @@ $('#shs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(b.dataset.sh){showShip(b.dataset.sh);return}});
 
 /* country map, landmarks and event posters */
-const CATC={r:'#e4007c',e:'#ff8a00',f:'#e63946',c:'#8e44ad',h:'#0e7c86'},CATI={r:'religion',e:'traditions',f:'cuisine',c:'culture',h:'histoire'};
+const CATC={r:'#ee3377',e:'#ee7733',f:'#0077bb',c:'#7b3fa0',h:'#009988'},CATI={r:'religion',e:'traditions',f:'cuisine',c:'culture',h:'histoire'};
 let MAPIDX={},MAPS={},EVT=[],mcat='all',mpin=null,evHide=false;
 const gmaps=q=>'https://www.google.com/maps/search/?api=1&query='+enc(q);
 function toView(el,top){const b=$('#shs'),r=el.getBoundingClientRect(),br=b.getBoundingClientRect();let t=b.scrollTop+r.top-br.top-(top?70:0);if(!top){if(r.bottom<=br.bottom&&r.top>=br.top)return;t=b.scrollTop+r.bottom-br.bottom+12}b.scrollTo({top:Math.max(0,t),behavior:RM?'auto':'smooth'})}
@@ -771,12 +775,26 @@ function noMapHTML(p){const u=U[L],n=p.en||p.fr;return`<div class="nomap">${esc(
 function pinXY(m,q){if(q.x!=null)return[q.x,q.y];const [k,tx,ty]=m.pr;return[tx+k*q.lo*Math.PI/180,ty-k*Math.log(Math.tan(Math.PI/4+q.la*Math.PI/360))]}
 function loadMap(p){if(!MAPIDX[p.key])return;const k=p.key;mcat='all';mpin=null;
   (MAPS[k]?Promise.resolve(MAPS[k]):get('data/lieux/'+k+'.json').then(m=>MAPS[k]=m)).then(m=>{if(sel===k&&!cur)drawMap(m)}).catch(()=>{const b=$('#cmapbox');if(b)b.innerHTML=noMapHTML(p)})}
+function spread(m,ps){const W=m.w,H=m.h,D=20,seen=new Set();
+  ps.forEach(q=>{const[x,y]=pinXY(m,q);q.px=x;q.py=y;q.dx=x;q.dy=y});
+  for(const q of ps){if(seen.has(q.i))continue;const g=[q];seen.add(q.i);
+    for(let k=0;k<g.length;k++)for(const o of ps)if(!seen.has(o.i)&&Math.hypot(o.px-g[k].px,o.py-g[k].py)<D){g.push(o);seen.add(o.i)}
+    if(g.length<2)continue;const n=g.length,cx=g.reduce((a,o)=>a+o.px,0)/n,cy=g.reduce((a,o)=>a+o.py,0)/n,r=Math.max(16,n*25/(2*Math.PI)),a0=n===2?Math.PI:-Math.PI/2;
+    g.forEach((o,j)=>{const a=a0+j*2*Math.PI/n;o.dx=Math.min(W-12,Math.max(12,cx+r*Math.cos(a)));o.dy=Math.min(H-4,Math.max(26,cy+r*Math.sin(a)+(n>2?8:0)))})}}
+function placeLabs(m,ps){const hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],boxes=ps.map(q=>[q.dx-11,q.dy-23,q.dx+11,q.dy+4]),free=b=>!boxes.some(p=>hit(b,p));
+  return m.lab.map(([n,x,y,k])=>{if(k==='R')return{n,x,y,k};const w=n.length*4.6;
+    if(free([x+4,y-6,x+4+w,y+3]))return{n,x,y,k,tx:x+4,ty:y+3,an:'start'};
+    if(free([x-4-w,y-6,x-4,y+3]))return{n,x,y,k,tx:x-4,ty:y+3,an:'end'};
+    if(free([x-w/2,y+4,x+w/2,y+13]))return{n,x,y,k,tx:x,ty:y+12,an:'middle'};
+    if(free([x-w/2,y-16,x+w/2,y-7]))return{n,x,y,k,tx:x,ty:y-8,an:'middle'};
+    return{n,x,y,k,tx:x+4,ty:y+3,an:'start',top:1}})}
 function mixW(h,t){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,m=c=>Math.round(c+(255-c)*t);return`rgb(${m(r)},${m(g)},${m(b)})`}
-function drawMap(m){const box=$('#cmapbox');if(!box)return;const u=U[L],p=PL[sel],pal=palOf(p),ps=m.p.map((q,i)=>Object.assign({i},q));
+function drawMap(m){const box=$('#cmapbox');if(!box)return;const u=U[L],p=PL[sel],pal=palOf(p),ps=m.p.map((q,i)=>Object.assign({i},q));spread(m,ps);
   const cats=['all',...['r','e','f','c','h'].filter(c=>ps.some(q=>q.c===c))];
   const cols=[...pal,'#ffb627','#2bb3a3','#e4007c','#8e44ad'].map((c,i)=>mixW(c,i%2?.62:.72));
-  const pin=(q,i)=>{const [x,y]=pinXY(m,q),c=CATC[q.c],on=q.i===mpin;return`<g class="pin${on?' on':''}${mcat!=='all'&&q.c!==mcat?' dim':''}" data-pi="${q.i}" tabindex="0" role="button" aria-label="${esc(q.n)}" style="animation-delay:${200+i*60}ms"><circle class="hl" cx="${x}" cy="${y}" r="13" stroke="${c}"/><ellipse cx="${x}" cy="${y+3}" rx="5" ry="1.8" fill="rgba(0,0,0,.25)"/><path class="bg" d="M${x} ${y+3}c-5-6-11-9.5-11-15.5a11 11 0 0 1 22 0c0 6-6 9.5-11 15.5z" fill="${c}"/><g transform="translate(${x-6.5},${y-19}) scale(.54)"><g class="ic">${I[CATI[q.c]]}</g></g>${on?`<text class="lP" x="${x}" y="${y-27}" text-anchor="middle">${esc(q.n.length>30?q.n.slice(0,29)+'…':q.n)}</text>`:''}</g>`};
-  const lab=m.lab.map(([n,x,y,k])=>k==='R'?`<text class="lR" x="${x}" y="${y}" text-anchor="middle">${esc(n)}</text>`:`<circle class="dT" cx="${x}" cy="${y}" r="1.8"/><text class="lT" x="${x+4}" y="${y+3}">${esc(n)}</text>`).join('');
+  const lead=q=>q.dx===q.px&&q.dy===q.py?'':`<g class="lead${mcat!=='all'&&q.c!==mcat?' dim':''}" pointer-events="none"><line x1="${q.px}" y1="${q.py}" x2="${q.dx}" y2="${q.dy}" stroke="${CATC[q.c]}" stroke-width="1.3"/><circle cx="${q.px}" cy="${q.py}" r="2.6" fill="${CATC[q.c]}" stroke="#fff" stroke-width="1"/></g>`;
+  const pin=(q,i)=>{const x=q.dx,y=q.dy,c=CATC[q.c],on=q.i===mpin;return`<g class="pin${on?' on':''}${mcat!=='all'&&q.c!==mcat?' dim':''}" data-pi="${q.i}" tabindex="0" role="button" aria-label="${esc(q.n)}" style="animation-delay:${200+i*60}ms"><circle class="hl" cx="${x}" cy="${y}" r="13" stroke="${c}"/><ellipse cx="${x}" cy="${y+3}" rx="5" ry="1.8" fill="rgba(0,0,0,.25)"/><path class="bg" d="M${x} ${y+3}c-5-6-11-9.5-11-15.5a11 11 0 0 1 22 0c0 6-6 9.5-11 15.5z" fill="${c}"/><g transform="translate(${x-6.5},${y-19}) scale(.54)"><g class="ic">${I[CATI[q.c]]}</g></g>${on?`<text class="lP" x="${x}" y="${y-27}" text-anchor="middle">${esc(q.n.length>30?q.n.slice(0,29)+'…':q.n)}</text>`:''}</g>`};
+  const LB=placeLabs(m,ps),labT=LB.filter(o=>o.top).map(o=>`<text class="lT" x="${o.tx}" y="${o.ty}" text-anchor="${o.an}">${esc(o.n)}</text>`).join(''),lab=LB.map(({n,x,y,k,tx,ty,an,top})=>k==='R'?`<text class="lR" x="${x}" y="${y}" text-anchor="middle">${esc(n)}</text>`:`<circle class="dT" cx="${x}" cy="${y}" r="1.8"/>${top?'':`<text class="lT" x="${tx}" y="${ty}" text-anchor="${an}">${esc(n)}</text>`}`).join('');
   const main=m.land.filter(l=>l.m).map(l=>l.d).join('');
   const W=m.w,H=m.h,cx=W-30,cy=H-30;
   const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(u.map)}"><defs>
@@ -794,7 +812,7 @@ function drawMap(m){const box=$('#cmapbox');if(!box)return;const u=U[L],p=PL[sel
    <path d="${main}" fill="none" stroke="${pal[0]}" stroke-width="1.1" stroke-linejoin="round" opacity=".7" pointer-events="none"/>
    <rect width="${W}" height="${H}" fill="url(#vg)" pointer-events="none"/>
    <g transform="translate(${cx},${cy})" opacity=".85" pointer-events="none"><circle r="14" fill="rgba(255,255,255,.75)" stroke="${pal[0]}" stroke-width="1"/><path d="M0-12L3.2 0 0 12-3.2 0z" fill="${pal[1]}"/><path d="M0-12L3.2 0H-3.2z" fill="${pal[0]}"/><path d="M-12 0L0-2.4 12 0 0 2.4z" fill="${pal[2]||pal[0]}" opacity=".7"/><text y="-16" text-anchor="middle" class="lN">N</text></g>
-   ${lab}${ps.map(pin).join('')}</svg>`;
+   ${lab}${ps.map(lead).join('')}${ps.map(pin).join('')}${labT}</svg>`;
   const sel2=mpin!=null?ps[mpin]:null;
   box.innerHTML=`<div class="cmap"><span class="mt"><i style="background:${pal[0]}"></i><i style="background:${pal[1]}"></i><i style="background:${pal[2]||pal[0]}"></i>${esc(m.t?m.t[li()]:nm(p))}</span>${svg}</div>
   <div class="mchips" role="group">${cats.map(c=>`<button class="mchip" data-mc="${c}" aria-pressed="${c===mcat}">${c!=='all'?`<i style="background:${CATC[c]}"></i>`:''}${esc(u.cats[c])} <span style="opacity:.6">${c==='all'?ps.length:ps.filter(q=>q.c===c).length}</span></button>`).join('')}</div>
@@ -997,7 +1015,10 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='sform')return;e.p
     await ref.set({items:[...cur,it].slice(-200)});SDONE='ok'}catch(err){SDONE='err'}
   SBUSY=false;menu();const b=$('#mBody');if(b)b.scrollTop=0;sMine();setTimeout(()=>{SDONE=''},8000)});
 /* language */
-function applyLang(){document.documentElement.lang=L;
+function legendG(){const e=$('#glg');if(!e)return;if(!G){e.hidden=true;return}
+  const R=[['#7a1268',14,["plus de 500 000","over 500,000","5 லட்சத்துக்கு மேல்","5 लाख से अधिक"]],['#c2307a',10,["100 000 à 500 000","100,000 to 500,000","1 முதல் 5 லட்சம்","1 से 5 लाख"]],['#f28cb8',7,["moins de 100 000","under 100,000","1 லட்சத்துக்குக் குறைவு","1 लाख से कम"]]];
+  e.innerHTML=`<b>${esc(tr(["Nombre d'Indiens","Number of Indians","இந்தியர்களின் எண்ணிக்கை","भारतीयों की संख्या"]))}</b>${R.map(([c,z,t])=>`<span><i style="background:${c};width:${z}px;height:${z}px"></i>${esc(tr(t))}</span>`).join('')}<small>${esc(tr(["Plus le cylindre est haut, plus ils sont nombreux","The taller the bar, the more people","உயரமான தூண் = அதிகம் பேர்","ऊँचा स्तंभ = अधिक लोग"]))}</small>`;e.hidden=false}
+function applyLang(){legendG();document.documentElement.lang=L;
   if(!T.fr.hint)document.querySelectorAll('[data-i]').forEach(e=>{T.fr[e.dataset.i]=e.textContent});
   document.querySelectorAll('[data-i]').forEach(e=>{const v=T[L][e.dataset.i];if(v)e.textContent=v});
   document.querySelectorAll('[data-ip]').forEach(e=>{e.placeholder=TP[L][e.dataset.ip]});
@@ -1016,7 +1037,7 @@ Promise.all([get('data/countries.json'),get('data/world.json'),get('data/sources
   EVT=buildEvents(ev.items);get('data/plats.json').then(d=>{PLATS=PLATS||d}).catch(()=>{});
   locate();sel=me.key;ready=true;applyLang();
   let gl=false;try{const cv=document.createElement('canvas');gl=!!(cv.getContext('webgl2')||cv.getContext('webgl'))}catch(e){}
-  if(window.Globe&&gl&&FEATS.length){try{initGlobe()}catch(e){G=null;noGlobe=true}}else noGlobe=true;
+  if(window.Globe&&gl&&FEATS.length){try{initGlobe()}catch(e){G=null;noGlobe=true}}else noGlobe=true;legendG();
   if(noGlobe){$('#hint').hidden=true;$('#zoom').hidden=true;openSearch()}
   get('data/actus.json').then(n=>{N=n;if(open&&(cur==='actus'))sheet()}).catch(()=>{});
   if(location.hash.length>1)setTimeout(route,RM?0:1200);
