@@ -11,7 +11,7 @@ window.SITE_CONTENT = {
     copyright: '© 2026 — LE MOULE, GUADELOUPE',
     signature: 'FAIT EN GUADELOUPE',
     socials: [
-      { label: 'OUVRIR LE GLOBE ↗', url: 'https://bharim971.github.io/zindien/' }
+      { label: 'OUVRIR LE GLOBE ↗', url: 'https://bharim971.github.io/zindien/globe.html' }
     ]
   },
 
@@ -269,6 +269,9 @@ window.SITE_I18N = {
 
 (() => {
   const LANGS = ['fr', 'en', 'ta', 'hi'];
+  // anciens liens du globe (…/zindien/#Pays) : on les renvoie vers globe.html
+  const h0 = (location.hash || '').slice(1);
+  if (h0 && !LANGS.includes(h0)) { location.replace('globe.html' + location.hash); return; }
   let lang = (location.hash || '').slice(1);
   if (!LANGS.includes(lang)) {
     try { lang = localStorage.getItem('zlang') || ''; } catch (e) { lang = ''; }
@@ -454,7 +457,7 @@ window.SITE_I18N = {
    Le lien « GLOBE » du menu et le bouton du processus ouvrent le globe
    au lieu de défiler dans la page. */
 (() => {
-  const GLOBE = 'https://bharim971.github.io/zindien/';
+  const GLOBE = 'https://bharim971.github.io/zindien/globe.html';
   ['.dock-link[href="#explorer"]', '#stepsCtaLink'].forEach((sel) => {
     const a = document.querySelector(sel);
     if (!a) return;
